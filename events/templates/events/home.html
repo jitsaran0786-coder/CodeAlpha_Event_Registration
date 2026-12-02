@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHub | Event Registration</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #172554;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            font-size: 25px;
+        }
+
+        header span {
+            color: #bfdbfe;
+            font-size: 13px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #172554, #2563eb);
+            color: white;
+            text-align: center;
+            padding: 75px 20px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #dbeafe;
+            font-size: 16px;
+        }
+
+        .container {
+            width: 85%;
+            max-width: 1100px;
+            margin: 45px auto;
+        }
+
+        h2.section-title {
+            margin-bottom: 22px;
+            font-size: 25px;
+        }
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 22px;
+        }
+
+        .event-card, .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        .event-card h3 {
+            margin-bottom: 12px;
+            color: #1d4ed8;
+        }
+
+        .event-card p {
+            margin: 10px 0;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .event-card button, .panel button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        .panel {
+            margin-top: 35px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .panel h2 {
+            margin-bottom: 12px;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .registration-item {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .registration-item button {
+            background: #dc2626;
+        }
+
+        footer {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .container {
+                width: 92%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>EventHub</h2>
+    <span>EVENT REGISTRATION SYSTEM</span>
+</header>
+
+<section class="hero">
+    <h1>Discover. Register. Participate.</h1>
+    <p>Explore exciting events and reserve your spot today!</p>
+</section>
+
+<main class="container">
+
+    <h2 class="section-title">Upcoming Events</h2>
+    <div class="event-grid" id="eventList">
+        <p>Loading events...</p>
+    </div>
+
+    <section class="panel" id="registrationForm">
+        <h2>Register for an Event</h2>
+
+        <form id="registerForm">
+            <input type="number" id="eventId"
+                placeholder="Enter Event ID" min="1" required>
+
+            <input type="text" id="name"
+                placeholder="Your Full Name" required>
+
+            <input type="email" id="email"
+                placeholder="Your Email Address" required>
+
+            <button type="submit">Register Now</button>
+        </form>
+
+        <p class="message" id="registerMessage"></p>
+    </section>
+
+    <section class="panel">
+        <h2>My Registrations</h2>
+
+        <input type="email" id="searchEmail"
+            placeholder="Enter your registered email">
+
+        <button onclick="loadRegistrations()">View Registrations</button>
+
+        <div id="registrationList"></div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 EventHub | Event Registration System</p>
+</footer>
+
+<script>
+    // Load all events
+    async function loadEvents() {
+        const eventList = document.getElementById("eventList");
+
+        try {
+            const response = await fetch("/events/");
+            const events = await response.json();
+
+            eventList.innerHTML = "";
+
+            if (events.length === 0) {
+                eventList.textContent = "No events available.";
+                return;
+            }
+
+            events.forEach(event => {
+                const card = document.createElement("div");
+                card.className = "event-card";
+
+                const title = document.createElement("h3");
+                title.textContent = event.title;
+
+                const description = document.createElement("p");
+                description.textContent = event.description;
+
+                const date = document.createElement("p");
+                date.textContent = "Date: " + new Date(event.date).toLocaleString();
+
+                const venue = document.createElement("p");
+                venue.textContent = "Venue: " + event.venue;
+
+                const id = document.createElement("p");
+                id.textContent = "Event ID: " + event.id;
+
+                const button = document.createElement("button");
+                button.textContent = "Register for this Event";
+                button.onclick = () => {
+                    document.getElementById("eventId").value = event.id;
+                    document.getElementById("registrationForm").scrollIntoView({
+                        behavior: "smooth"
+                    });
+                };
+
+                card.append(title, description, date, venue, id, button);
+                eventList.appendChild(card);
+            });
+
+        } catch (error) {
+            eventList.textContent = "Unable to load events.";
+        }
+    }
+
+    // Register for an event
+    document.getElementById("registerForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = document.getElementById("registerMessage");
+
+        const data = {
+            event_id: document.getElementById("eventId").value,
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim()
+        };
+
+        try {
+            const response = await fetch("/register/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            message.textContent = result.message || result.error;
+            message.style.color = response.ok ? "green" : "red";
+
+            if (response.ok) {
+                this.reset();
+            }
+
+        } catch (error) {
+            message.textContent = "Something went wrong.";
+            message.style.color = "red";
+        }
+    });
+
+    // View registrations by email
+    async function loadRegistrations() {
+        const email = document.getElementById("searchEmail").value.trim();
+        const list = document.getElementById("registrationList");
+
+        if (!email) {
+            list.textContent = "Please enter your email.";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                "/registrations/?email=" + encodeURIComponent(email)
+            );
+
+            const registrations = await response.json();
+            list.innerHTML = "";
+
+            if (!response.ok) {
+                list.textContent = registrations.error || "Unable to load registrations.";
+                return;
+            }
+
+            if (registrations.length === 0) {
+                list.textContent = "No registrations found.";
+                return;
+            }
+
+            registrations.forEach(registration => {
+                const item = document.createElement("div");
+                item.className = "registration-item";
+
+                const details = document.createElement("p");
+                details.textContent =
+                    "Event: " + registration.event +
+                    " | Name: " + registration.name +
+                    " | Registration ID: " + registration.registration_id;
+
+                const cancelButton = document.createElement("button");
+                cancelButton.textContent = "Cancel Registration";
+                cancelButton.onclick = () => cancelRegistration(
+                    registration.registration_id, email
+                );
+
+                item.append(details, cancelButton);
+                list.appendChild(item);
+            });
+
+        } catch (error) {
+            list.textContent = "Unable to load registrations.";
+        }
+    }
+
+    // Cancel a registration
+    async function cancelRegistration(id, email) {
+        if (!confirm("Are you sure you want to cancel this registration?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                "/cancel-registration/" + id + "/",
+                { method: "DELETE" }
+            );
+
+            const result = await response.json();
+            alert(result.message || result.error);
+
+            if (response.ok) {
+                document.getElementById("searchEmail").value = email;
+                loadRegistrations();
+            }
+
+        } catch (error) {
+            alert("Unable to cancel registration.");
+        }
+    }
+
+    // Start the page
+    loadEvents();
+</script>
+
+</body>
+</html>

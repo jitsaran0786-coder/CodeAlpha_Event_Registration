@@ -1,5 +1,6 @@
 
 import json
+from django.shortcuts import render
 from django.http import JsonResponse
 from .models import Event, Registration
 from django.views.decorators.csrf import csrf_exempt
@@ -139,3 +140,6 @@ def cancel_registration(request, registration_id):
             {"error": "Registration not found"},
             status=404
         )
+        # 6. Home page
+def home(request):
+    return render(request, 'events/home.html')
